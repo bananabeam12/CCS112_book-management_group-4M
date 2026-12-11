@@ -1,0 +1,11 @@
+# Environment variables (never commit real passwords or .env)
+.env
+
+# Composer / PHP vendor directory (if used) //paremove nalang vincent if hindi
+vendor/
+
+# IDE & OS clutter
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
