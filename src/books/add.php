@@ -2,6 +2,24 @@
 require_once __DIR__ . '/../config/db.php';
 
 $categories = $pdo->query("SELECT id, name FROM categories ORDER BY name")->fetchAll();
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $stmt = $pdo->prepare(
+        "INSERT INTO books (title, author, isbn, category_id, year_published, quantity)
+        VALUES (:title, :author, :isbn, :category_id, :year, :qty)"
+    );
+    $stmt->execute([
+        ':title'       => trim($_POST['title']),
+        ':author'      => trim($_POST['author']),
+        ':isbn'        => trim($_POST['isbn']),
+        ':category_id' => $_POST['category_id'] !== '' ? (int)$_POST['category_id'] : null,
+        ':year'        => (int)$_POST['year_published'],
+        ':qty'         => (int)$_POST['quantity'],
+    ]);
+    header('Location: list.php?added=1');
+    exit;
+}
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
