@@ -18,7 +18,9 @@ $books = $stmt->fetchAll();
 </head>
 <body>
     <h1>Books</h1>
-
+    <?php if (isset($_GET['added'])): ?>
+        <p style="color:green">Book added successfully.</p>
+    <?php endif; ?>
     <a href="add.php">+ Add Book</a>
     <br><br>
 
