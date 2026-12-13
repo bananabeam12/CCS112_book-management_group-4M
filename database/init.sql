@@ -17,3 +17,11 @@ CREATE TABLE IF NOT EXISTS books (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
 );
+
+INSERT INTO categories (name) VALUES
+    ('Fiction'), ('Science'), ('Technology'), ('History');
+
+INSERT INTO books (title, author, isbn, category_id, year_published, quantity) VALUES
+    ('Clean Code', 'Robert C. Martin', '9780132350884', 3, 2008, 5),
+    ('A Brief History of Time', 'Stephen Hawking', '9780553380163', 2, 1988, 3),
+    ('1984', 'George Orwell', '9780451524935', 1, 1949, 7);
