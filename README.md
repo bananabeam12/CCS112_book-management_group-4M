@@ -26,7 +26,7 @@ A containerized PHP 8.2, MySQL 8, and phpMyAdmin web application for managing bo
 2. **Create your local environment file:**
 
    ```bash
-   cp .env.example .env
+   copy .env.example .env
    ```
 
 3. **Start all services:**
