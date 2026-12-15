@@ -175,10 +175,59 @@ a:focus-visible {
     color: #172033;
 }
 
+.button-danger {
+    border-color: #c93636;
+    background: #c93636;
+}
+
+.button-danger:hover {
+    border-color: #a72727;
+    background: #a72727;
+}
+
 .button-small {
     min-height: 34px;
     padding: 6px 11px;
     font-size: 0.88rem;
+}
+
+.table-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.inline-form {
+    display: inline;
+    margin: 0;
+}
+
+.stock-details {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.stock-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.stock-in {
+    background: #ecfdf3;
+    color: #176b3a;
+}
+
+.stock-out {
+    background: #fff1f1;
+    color: #9c2525;
 }
 
 .section-heading {

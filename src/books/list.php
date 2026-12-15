@@ -17,6 +17,7 @@ $books = $stmt->fetchAll();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Books | Book Management System</title>
     <link rel="stylesheet" href="/assets/css/style.css">
+    <script src="/assets/js/books.js" defer></script>
 </head>
 <body>
     <main class="page">
@@ -38,6 +39,21 @@ $books = $stmt->fetchAll();
         <p class="notice notice-success" role="status">Book added successfully.</p>
     <?php elseif (isset($_GET['updated'])): ?>
         <p class="notice notice-success" role="status">Book updated successfully.</p>
+    <?php elseif (isset($_GET['deleted']) && $_GET['deleted'] === 'success'): ?>
+        <p class="notice notice-success" role="status">Book deleted successfully.</p>
+    <?php elseif (isset($_GET['error'])): ?>
+        <?php
+        $deleteErrorMessages = [
+            'invalid_id' => 'The book could not be deleted because its ID was invalid.',
+            'not_found' => 'The book was not found or was already deleted.',
+            'delete_failed' => 'The book could not be deleted. Please try again.',
+        ];
+        $errorCode = is_string($_GET['error']) ? $_GET['error'] : '';
+        $deleteError = $deleteErrorMessages[$errorCode] ?? null;
+        ?>
+        <?php if ($deleteError !== null): ?>
+            <p class="notice notice-error" role="alert"><?= htmlspecialchars($deleteError) ?></p>
+        <?php endif; ?>
     <?php endif; ?>
 
         <section class="panel">
@@ -58,7 +74,7 @@ $books = $stmt->fetchAll();
                             <th>ISBN</th>
                             <th>Category</th>
                             <th>Year</th>
-                            <th>Qty</th>
+                            <th>Stock</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -75,8 +91,30 @@ $books = $stmt->fetchAll();
                             <td data-label="ISBN"><?= htmlspecialchars($b['isbn']) ?></td>
                             <td data-label="Category"><?= htmlspecialchars($b['category'] ?? 'Uncategorized') ?></td>
                             <td data-label="Year"><?= htmlspecialchars((string)$b['year_published']) ?></td>
-                            <td data-label="Qty"><?= (int)$b['quantity'] ?></td>
-                            <td data-label="Actions"><span class="muted">&mdash;</span></td>
+                            <td class="stock-cell" data-label="Stock">
+                                <div class="stock-details">
+                                    <strong class="quantity-count"><?= (int)$b['quantity'] ?></strong>
+                                    <?php if ((int)$b['quantity'] > 0): ?>
+                                        <span class="stock-status stock-in">In stock</span>
+                                    <?php else: ?>
+                                        <span class="stock-status stock-out">Out of stock</span>
+                                    <?php endif; ?>
+                                </div>
+                            </td>
+                            <td data-label="Actions">
+                                <div class="table-actions">
+                                    <a class="button button-secondary button-small"
+                                       href="/books/edit.php?id=<?= (int)$b['id'] ?>">Edit</a>
+                                    <form class="inline-form" action="/book/delete.php" method="post"
+                                          data-confirm="Delete this book? This action cannot be undone.">
+                                        <input type="hidden" name="id" value="<?= (int)$b['id'] ?>">
+                                        <button class="button button-danger button-small" type="submit"
+                                                aria-label="Delete book: <?= htmlspecialchars($b['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>
