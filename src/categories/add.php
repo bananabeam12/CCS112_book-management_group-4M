@@ -65,41 +65,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Category</title>
+    <title>Add Category | Book Management System</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 
 <body>
+    <main class="page page-narrow">
+        <nav class="page-nav" aria-label="Main navigation">
+            <a class="nav-link" href="/books/list.php">Books</a>
+            <a class="nav-link" href="/categories/list.php">Categories</a>
+        </nav>
 
-    <h1>Add New Category</h1>
-
-    <a href="list.php">Back to Categories</a>
-
-    <hr>
+        <a class="back-link" href="/categories/list.php">&larr; Back to categories</a>
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">Library organization</p>
+                <h1>Add Category</h1>
+                <p class="intro">Create a category for grouping your books.</p>
+            </div>
+        </header>
 
     <?php if ($message !== ''): ?>
-
-        <p style="color: <?= $messageType === 'error' ? 'red' : 'green' ?>;">
+        <p class="notice <?= $messageType === 'error' ? 'notice-error' : 'notice-success' ?>" role="<?= $messageType === 'error' ? 'alert' : 'status' ?>">
             <?= htmlspecialchars($message) ?>
         </p>
-
     <?php endif; ?>
 
-    <form method="POST" action="add.php">
-
-        <label for="name">Category Name:</label>
-
-        <input
-            type="text"
-            id="name"
-            name="name"
-            maxlength="100"
-            placeholder="Enter category name"
-            required
-        >
-
-        <button type="submit">Add Category</button>
-
-    </form>
+        <form class="panel edit-form" method="POST" action="/categories/add.php">
+            <div class="field">
+                <label for="name">Category name <span aria-hidden="true">*</span></label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    maxlength="100"
+                    placeholder="e.g. Science fiction"
+                    required
+                >
+            </div>
+            <div class="form-actions">
+                <button class="button" type="submit">Add category</button>
+                <a class="button button-secondary" href="/categories/list.php">Cancel</a>
+            </div>
+        </form>
+    </main>
 
 </body>
 </html>
