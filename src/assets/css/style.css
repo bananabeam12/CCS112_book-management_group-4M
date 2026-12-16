@@ -102,6 +102,16 @@ h2 {
     gap: 16px;
 }
 
+.category-search-form {
+    grid-template-columns: minmax(220px, 1fr) auto;
+    margin-bottom: 18px;
+}
+
+.book-search-form {
+    grid-template-columns: minmax(220px, 1fr) minmax(180px, 0.7fr) auto;
+    margin-bottom: 18px;
+}
+
 .field {
     display: flex;
     min-width: 0;
