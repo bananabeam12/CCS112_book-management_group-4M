@@ -2,9 +2,19 @@
 
 require_once __DIR__ . '/../config/db.php';
 
-// Get all categories
-$sql = "SELECT * FROM categories ORDER BY name ASC";
-$stmt = $pdo->query($sql);
+$search = isset($_GET['search']) && is_string($_GET['search'])
+    ? trim($_GET['search'])
+    : '';
+
+// Get categories, optionally filtered by name.
+if ($search !== '') {
+    $sql = "SELECT * FROM categories WHERE name LIKE :search ORDER BY name ASC";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute(['search' => '%' . $search . '%']);
+} else {
+    $sql = "SELECT * FROM categories ORDER BY name ASC";
+    $stmt = $pdo->query($sql);
+}
 
 $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
@@ -66,6 +76,25 @@ $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 </div>
             </div>
 
+            <form class="search-form category-search-form" method="get" action="/categories/list.php">
+                <div class="field">
+                    <label for="category-search">Search categories</label>
+                    <input
+                        id="category-search"
+                        type="search"
+                        name="search"
+                        value="<?= htmlspecialchars($search, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"
+                        placeholder="Search by category name"
+                    >
+                </div>
+                <div class="form-actions">
+                    <button class="button" type="submit">Search</button>
+                    <?php if ($search !== ''): ?>
+                        <a class="button button-secondary" href="/categories/list.php">Clear</a>
+                    <?php endif; ?>
+                </div>
+            </form>
+
             <div class="table-wrap">
                 <table>
                     <thead>
@@ -98,7 +127,11 @@ $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             </tr>
                         <?php endforeach; ?>
                     <?php else: ?>
-                        <tr><td class="empty-state" colspan="3">No categories found. Add a category to get started.</td></tr>
+                        <?php if ($search !== ''): ?>
+                            <tr><td class="empty-state" colspan="3">No categories match your search.</td></tr>
+                        <?php else: ?>
+                            <tr><td class="empty-state" colspan="3">No categories found. Add a category to get started.</td></tr>
+                        <?php endif; ?>
                     <?php endif; ?>
                     </tbody>
                 </table>

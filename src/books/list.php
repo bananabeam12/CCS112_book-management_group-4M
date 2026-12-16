@@ -1,13 +1,46 @@
 <?php
 require_once __DIR__ . '/../config/db.php';
 
-$stmt = $pdo->query(
-    "SELECT b.id, b.title, b.author, b.isbn, b.year_published, b.quantity,
-            c.name AS category
-     FROM books b
-     LEFT JOIN categories c ON c.id = b.category_id
-     ORDER BY b.created_at DESC, b.id DESC"
-);
+$search = isset($_GET['search']) && is_string($_GET['search'])
+    ? trim($_GET['search'])
+    : '';
+$categoryId = isset($_GET['category_id']) && is_string($_GET['category_id'])
+    ? trim($_GET['category_id'])
+    : '';
+
+$categoryRows = $pdo->query(
+    'SELECT id, name FROM categories ORDER BY name ASC'
+)->fetchAll();
+
+$conditions = [];
+$parameters = [];
+
+if ($search !== '') {
+    $conditions[] = '(b.title LIKE :title_search OR b.author LIKE :author_search OR b.isbn LIKE :isbn_search)';
+    $parameters['title_search'] = '%' . $search . '%';
+    $parameters['author_search'] = '%' . $search . '%';
+    $parameters['isbn_search'] = '%' . $search . '%';
+}
+
+if ($categoryId === 'uncategorized') {
+    $conditions[] = 'b.category_id IS NULL';
+} elseif ($categoryId !== '' && ctype_digit($categoryId)) {
+    $conditions[] = 'b.category_id = :category_id';
+    $parameters['category_id'] = (int) $categoryId;
+}
+
+$sql = "SELECT b.id, b.title, b.author, b.isbn, b.year_published, b.quantity,
+               c.name AS category
+        FROM books b
+        LEFT JOIN categories c ON c.id = b.category_id";
+
+if ($conditions) {
+    $sql .= ' WHERE ' . implode(' AND ', $conditions);
+}
+
+$sql .= ' ORDER BY b.created_at DESC, b.id DESC';
+$stmt = $pdo->prepare($sql);
+$stmt->execute($parameters);
 $books = $stmt->fetchAll();
 ?>
 <!DOCTYPE html>
@@ -64,6 +97,42 @@ $books = $stmt->fetchAll();
                 </div>
             </div>
 
+            <form class="search-form book-search-form" method="get" action="/books/list.php">
+                <div class="field">
+                    <label for="book-search">Search books</label>
+                    <input
+                        id="book-search"
+                        type="search"
+                        name="search"
+                        value="<?= htmlspecialchars($search, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"
+                        placeholder="Title, author, or ISBN"
+                    >
+                </div>
+                <div class="field">
+                    <label for="category-filter">Category</label>
+                    <select id="category-filter" name="category_id">
+                        <option value="">All categories</option>
+                        <?php foreach ($categoryRows as $category): ?>
+                            <option
+                                value="<?= (int) $category['id'] ?>"
+                                <?= $categoryId === (string) $category['id'] ? 'selected' : '' ?>
+                            >
+                                <?= htmlspecialchars($category['name']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                        <option value="uncategorized" <?= $categoryId === 'uncategorized' ? 'selected' : '' ?>>
+                            Uncategorized
+                        </option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button class="button" type="submit">Apply</button>
+                    <?php if ($search !== '' || $categoryId !== ''): ?>
+                        <a class="button button-secondary" href="/books/list.php">Clear</a>
+                    <?php endif; ?>
+                </div>
+            </form>
+
             <div class="table-wrap">
                 <table>
                     <thead>
@@ -80,7 +149,11 @@ $books = $stmt->fetchAll();
                     </thead>
                     <tbody>
                     <?php if (!$books): ?>
-                        <tr><td class="empty-state" colspan="8">No books found. Add a book to get started.</td></tr>
+                        <?php if ($search !== '' || $categoryId !== ''): ?>
+                            <tr><td class="empty-state" colspan="8">No books match your filters.</td></tr>
+                        <?php else: ?>
+                            <tr><td class="empty-state" colspan="8">No books found. Add a book to get started.</td></tr>
+                        <?php endif; ?>
                     <?php endif; ?>
 
                     <?php foreach ($books as $b): ?>
