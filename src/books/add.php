@@ -59,53 +59,63 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Add Book</title>
-    <style>
-        .error { color: #c00; font-size: 0.9em; margin: 2px 0 0; }
-        .field { margin-bottom: 14px; }
-        label { display: block; font-weight: bold; }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Book | Book Management System</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
-    <h1>Add Book</h1>
+    <main class="page page-narrow">
+        <nav class="page-nav" aria-label="Main navigation">
+            <a class="nav-link" href="/books/list.php">Books</a>
+            <a class="nav-link" href="/categories/list.php">Categories</a>
+        </nav>
+
+        <a class="back-link" href="/books/list.php">&larr; Back to books</a>
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">Book details</p>
+                <h1>Add Book</h1>
+                <p class="intro">Enter the details for the new book.</p>
+            </div>
+        </header>
 
     <?php if (isset($errors['form'])): ?>
-        <p class="error"><?= htmlspecialchars($errors['form']) ?></p>
+        <p class="notice notice-error" role="alert"><?= htmlspecialchars($errors['form']) ?></p>
     <?php endif; ?>
 
-    <form method="post">
+    <form class="panel edit-form" method="post" action="/books/add.php">
         <div class="field">
-            <label for="title">Title</label>
-            <input id="title" name="title" maxlength="255" required
+            <label for="title">Title <span aria-hidden="true">*</span></label>
+            <input id="title" name="title" type="text" maxlength="255" required
                    value="<?= htmlspecialchars($old['title']) ?>">
             <?php if (isset($errors['title'])): ?>
-                <p class="error"><?= htmlspecialchars($errors['title']) ?></p>
+                <p class="field-error" id="title-error"><?= htmlspecialchars($errors['title']) ?></p>
             <?php endif; ?>
         </div>
 
         <div class="field">
-            <label for="author">Author</label>
-            <input id="author" name="author" maxlength="255" required
+            <label for="author">Author <span aria-hidden="true">*</span></label>
+            <input id="author" name="author" type="text" maxlength="255" required
                    value="<?= htmlspecialchars($old['author']) ?>">
             <?php if (isset($errors['author'])): ?>
-                <p class="error"><?= htmlspecialchars($errors['author']) ?></p>
+                <p class="field-error" id="author-error"><?= htmlspecialchars($errors['author']) ?></p>
             <?php endif; ?>
         </div>
 
         <div class="field">
-            <label for="isbn">ISBN (10 or 13 digits)</label>
+            <label for="isbn">ISBN (10 or 13 digits) <span aria-hidden="true">*</span></label>
             <input id="isbn" name="isbn" maxlength="17" required
                    placeholder="978-0-13-235088-4"
                    value="<?= htmlspecialchars($old['isbn']) ?>">
             <?php if (isset($errors['isbn'])): ?>
-                <p class="error"><?= htmlspecialchars($errors['isbn']) ?></p>
+                <p class="field-error" id="isbn-error"><?= htmlspecialchars($errors['isbn']) ?></p>
             <?php endif; ?>
         </div>
 
         <div class="field">
             <label for="category_id">Category</label>
             <select id="category_id" name="category_id">
-                <option value="">-- None --</option>
+                <option value="">Uncategorized</option>
                 <?php foreach ($categories as $c): ?>
                     <option value="<?= (int)$c['id'] ?>"
                         <?= $old['category_id'] === (string)$c['id'] ? 'selected' : '' ?>>
@@ -114,32 +124,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <?php endforeach; ?>
             </select>
             <?php if (isset($errors['category_id'])): ?>
-                <p class="error"><?= htmlspecialchars($errors['category_id']) ?></p>
+                <p class="field-error" id="category-error"><?= htmlspecialchars($errors['category_id']) ?></p>
             <?php endif; ?>
         </div>
 
-        <div class="field">
-            <label for="year_published">Year published</label>
-            <input id="year_published" name="year_published" type="number"
-                   min="1000" max="<?= date('Y') ?>" required
-                   value="<?= htmlspecialchars($old['year_published']) ?>">
-            <?php if (isset($errors['year_published'])): ?>
-                <p class="error"><?= htmlspecialchars($errors['year_published']) ?></p>
-            <?php endif; ?>
+        <div class="form-row">
+            <div class="field">
+                <label for="year_published">Year published <span aria-hidden="true">*</span></label>
+                <input id="year_published" name="year_published" type="number"
+                       min="1000" max="<?= date('Y') ?>" required
+                       value="<?= htmlspecialchars($old['year_published']) ?>">
+                <?php if (isset($errors['year_published'])): ?>
+                    <p class="field-error" id="year-error"><?= htmlspecialchars($errors['year_published']) ?></p>
+                <?php endif; ?>
+            </div>
+
+            <div class="field">
+                <label for="quantity">Quantity <span aria-hidden="true">*</span></label>
+                <input id="quantity" name="quantity" type="number"
+                       min="0" max="9999" required
+                       value="<?= htmlspecialchars($old['quantity']) ?>">
+                <?php if (isset($errors['quantity'])): ?>
+                    <p class="field-error" id="quantity-error"><?= htmlspecialchars($errors['quantity']) ?></p>
+                <?php endif; ?>
+            </div>
         </div>
 
-        <div class="field">
-            <label for="quantity">Quantity</label>
-            <input id="quantity" name="quantity" type="number"
-                   min="0" max="9999" required
-                   value="<?= htmlspecialchars($old['quantity']) ?>">
-            <?php if (isset($errors['quantity'])): ?>
-                <p class="error"><?= htmlspecialchars($errors['quantity']) ?></p>
-            <?php endif; ?>
+        <div class="form-actions">
+            <button class="button" type="submit">Add book</button>
+            <a class="button button-secondary" href="/books/list.php">Cancel</a>
         </div>
-
-        <button type="submit">Save</button>
-        <a href="list.php">Cancel</a>
     </form>
+    </main>
 </body>
 </html>

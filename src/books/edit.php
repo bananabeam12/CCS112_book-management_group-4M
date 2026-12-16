@@ -124,6 +124,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $book !== null) {
 </head>
 <body>
     <main class="page page-narrow">
+        <nav class="page-nav" aria-label="Main navigation">
+            <a class="nav-link" href="/books/list.php">Books</a>
+            <a class="nav-link" href="/categories/list.php">Categories</a>
+        </nav>
         <a class="back-link" href="/books/list.php">&larr; Back to books</a>
         <header class="page-header">
             <div>
